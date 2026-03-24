@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content OS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Drawer overlay for mobile sidebar -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+      <button class="btn-icon">← Back</button>
+    </div>
+    <div class="top-bar-center">
+      <span class="app-title">Content OS by Ranjith</span>
+    </div>
+    <div class="top-bar-right">
+      <button class="btn-icon">⚙</button>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="section-label">RECENT</span>
+      </div>
+      <div class="history-list" id="historyList">
+        <!-- History items injected by JS -->
+      </div>
+    </aside>
+
+    <!-- Center Main Panel -->
+    <div class="main-panel">
+      
+      <!-- Input Card -->
+      <div class="input-card">
+        <textarea id="promptInput" class="input-area" placeholder="Type a command like /sp saas api or switch to Brief Form..."></textarea>
+        <div class="input-bottom-bar">
+          <div class="input-actions-left">
+            <button class="btn-icon" id="openFormBtn" title="Brief Form">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14m-7-7h14"></path></svg>
+            </button>
+          </div>
+          <div class="input-actions-right">
+            <span class="card-meta">Gemini 2.5 Flash</span>
+            <button class="btn-primary" id="generateBtn">Generate</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output Container -->
+      <div class="output-container">
+        <div class="output-toolbar">
+          <span class="card-meta" id="wordCount">0 words</span>
+          <button class="btn-icon" id="copyBtn" title="Copy Content">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
+          </button>
+          <button class="btn-icon" id="clearBtn" title="Clear Output">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path></svg>
+          </button>
+        </div>
+        
+        <div class="output-content" id="outputContent">
+          <div class="empty-state" id="emptyState">
+            Your generated content will appear here
+          </div>
+          <div class="markdown-body" id="outputText" style="display: none;"></div>
+        </div>
+        
+        <div class="output-footer" id="outputFooter" style="display: none;">
+          Done — <span id="finalWordCount"></span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Context Panel -->
+    <div class="right-panel">
+      <!-- Instructions -->
+      <div class="instructions-section">
+        <div class="instructions-header">
+          <span class="section-label">Instructions</span>
+          <button class="btn-icon" style="padding:0;">✎</button>
+        </div>
+        <div class="instructions-preview">
+          You are Content OS, an expert AI content architect.<br>
+          Your goal is to generate high-quality, structured content based on the user's instructions and the provided context files.<br>
+          Always format your output in clean Markdown...
+        </div>
+      </div>
+
+      <!-- Context Files -->
+      <div class="context-section">
+        <div class="context-header">
+          <span class="section-label">Context Files</span>
+          <button class="btn-icon" style="padding:0;">+</button>
+        </div>
+        
+        <div class="progress-text">9 of 9 files loaded</div>
+        <div class="progress-bar">
+          <div class="progress-bar-inner"></div>
+        </div>
+
+        <div class="files-grid">
+          <!-- Render 9 files -->
+          <div class="file-card"><div class="file-name">icp_profile</div><div class="file-size">14 lines</div><div class="file-badge">JSON</div></div>
+          <div class="file-card"><div class="file-name">brand_voice</div><div class="file-size">12 lines</div><div class="file-badge">JSON</div></div>
+          <div class="file-card"><div class="file-name">industry_modules</div><div class="file-size">20 lines</div><div class="file-badge">JSON</div></div>
+          <div class="file-card"><div class="file-name">business_context</div><div class="file-size">18 lines</div><div class="file-badge">JSON</div></div>
+          <div class="file-card"><div class="file-name">system_prompt</div><div class="file-size">25 lines</div><div class="file-badge">MD</div></div>
+          <div class="file-card"><div class="file-name">page_architectures</div><div class="file-size">45 lines</div><div class="file-badge">MD</div></div>
+          <div class="file-card"><div class="file-name">content_examples</div><div class="file-size">30 lines</div><div class="file-badge">MD</div></div>
+          <div class="file-card"><div class="file-name">quality_control</div><div class="file-size">15 lines</div><div class="file-badge">JSON</div></div>
+          <div class="file-card"><div class="file-name">command_ref</div><div class="file-size">22 lines</div><div class="file-badge">MD</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Brief Form Modal -->
+  <div class="modal-overlay" id="formModal">
+    <div class="modal-content modal-wide">
+      <div class="modal-header">
+        <span class="card-title">Brief Form</span>
+        <button class="btn-icon" id="closeFormBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+
+          <!-- Row 1: Page Type (full width) -->
+          <div class="form-group full-width">
+            <label class="form-label">Page Type</label>
+            <select class="form-control" id="formPageType">
+              <option value="Home / Landing Page">Home / Landing Page</option>
+              <option value="Service Page">Service Page</option>
+              <option value="Case Study">Case Study</option>
+              <option value="Blog Post (Standard)">Blog Post (Standard)</option>
+              <option value="Blog Post (Technical)">Blog Post (Technical)</option>
+              <option value="Location Page">Location Page</option>
+              <option value="Portfolio / About">Portfolio / About</option>
+              <option value="Pricing Page">Pricing Page</option>
+            </select>
+          </div>
+
+          <!-- Row 1b: Industry (full width, directly below Page Type) -->
+          <div class="form-group full-width">
+            <label class="form-label">Industry</label>
+            <select class="form-control" id="formIndustry">
+              <option value="SaaS / Web Application">SaaS / Web Application</option>
+              <option value="IT Staffing / Tech Recruitment">IT Staffing / Tech Recruitment</option>
+              <option value="Medical / Healthcare">Medical / Healthcare</option>
+              <option value="Packers and Movers">Packers and Movers</option>
+              <option value="Energy / Utilities">Energy / Utilities</option>
+              <option value="E-commerce">E-commerce</option>
+              <option value="Real Estate">Real Estate</option>
+              <option value="Legal / Law Firm">Legal / Law Firm</option>
+              <option value="Education / EdTech">Education / EdTech</option>
+              <option value="Finance / Fintech">Finance / Fintech</option>
+            </select>
+          </div>
+
+          <!-- Row 2: Client Name + Location (always shown) -->
+          <div class="form-group">
+            <label class="form-label">Client Name</label>
+            <input type="text" class="form-control" id="formClientName" placeholder="e.g. Acme Corp">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location (if applicable)</label>
+            <input type="text" class="form-control" id="formLocation" placeholder="e.g. Baner, Pune or leave blank">
+          </div>
+
+          <!-- Row 3: Three keyword fields in a 3-column row -->
+          <div class="form-kw-row">
+            <div class="form-group">
+              <label class="form-label">Primary Keyword</label>
+              <input type="text" class="form-control" id="formPrimaryKw" placeholder="Exact keyword for H1 e.g. packers and movers in Baner">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Secondary Keywords</label>
+              <input type="text" class="form-control" id="formSecondaryKw" placeholder="2-3 supporting terms, comma separated">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Keyword Intent</label>
+              <select class="form-control" id="formKwIntent">
+                <option value="Informational">Informational</option>
+                <option value="Transactional">Transactional</option>
+                <option value="Local SEO">Local SEO</option>
+                <option value="Brand Awareness">Brand Awareness</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 4: Services + Differentiators -->
+          <div class="form-group full-width">
+            <label class="form-label">Services / Offerings</label>
+            <input type="text" class="form-control" id="formServices" placeholder="What are we selling?">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Differentiators</label>
+            <input type="text" class="form-control" id="formDiffs" placeholder="Why are they better?">
+          </div>
+
+          <!-- Row 5: Tone dropdown + Tone Notes (2-column) -->
+          <div class="form-group">
+            <label class="form-label">Content Tone</label>
+            <select class="form-control" id="formToneSelect">
+              <option value="Professional and authoritative">Professional and authoritative</option>
+              <option value="Warm and reassuring">Warm and reassuring</option>
+              <option value="Technical and precise">Technical and precise</option>
+              <option value="Local and conversational">Local and conversational</option>
+              <option value="Data-driven and commercial">Data-driven and commercial</option>
+              <option value="Friendly and approachable">Friendly and approachable</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Additional tone notes (optional)</label>
+            <input type="text" class="form-control" id="formToneNotes" placeholder="Any specific adjustments to the tone above">
+          </div>
+
+          <!-- Row 6: Word Count + Content Depth -->
+          <div class="form-group">
+            <label class="form-label">Word Count Target</label>
+            <input type="text" class="form-control" id="formWords" placeholder="e.g. 500-800 words">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Content Depth</label>
+            <div class="radio-row">
+              <label class="radio-option">
+                <input type="radio" name="contentDepth" value="Standard" checked> Standard
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="contentDepth" value="Detailed"> Detailed
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="contentDepth" value="Pillar / Long-form"> Pillar / Long-form
+              </label>
+            </div>
+          </div>
+
+          <!-- Row 7: Special Requirements -->
+          <div class="form-group full-width">
+            <label class="form-label">Special Requirements</label>
+            <textarea class="form-control" id="formSpecs" rows="2" placeholder="Any specific rules or constraints?"></textarea>
+          </div>
+
+          <!-- Row 8: Design Reference Screenshot Upload -->
+          <div class="form-group full-width">
+            <label class="form-label">Design Reference (screenshot only — for layout and length)</label>
+            <span class="form-sublabel">Upload a screenshot of a page whose section layout and length you want to match. Content will NOT be copied.</span>
+            <div class="upload-zone" id="uploadZone">
+              <input type="file" id="design-ref-upload" accept="image/png, image/jpeg, image/webp" style="display:none;">
+              <div class="upload-zone-inner" id="uploadZoneInner">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span class="upload-zone-text">Drop a screenshot here, or <span class="upload-zone-link">browse</span></span>
+                <span class="upload-zone-meta">PNG, JPG or WebP · Layout &amp; length reference only</span>
+              </div>
+            </div>
+            <div class="upload-preview" id="uploadPreview" style="display:none;">
+              <img id="uploadThumb" src="" alt="Preview" class="upload-thumb">
+              <div class="upload-preview-info">
+                <span id="uploadFileName" class="upload-file-name"></span>
+                <button type="button" class="upload-remove-btn" id="uploadRemoveBtn">Remove</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancelFormBtn">Cancel</button>
+        <button class="btn-primary" id="submitFormBtn">Generate</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Constants & State
+    const MAX_HISTORY = 10;
+    let history = JSON.parse(localStorage.getItem('content_os_history')) || [];
+    let isGenerating = false;
+    let abortController = null;
+
+    // Dome Elements
+    const promptInput = document.getElementById('promptInput');
+    const generateBtn = document.getElementById('generateBtn');
+    const outputText = document.getElementById('outputText');
+    const emptyState = document.getElementById('emptyState');
+    const wordCountEl = document.getElementById('wordCount');
+    const copyBtn = document.getElementById('copyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const historyList = document.getElementById('historyList');
+    const outputFooter = document.getElementById('outputFooter');
+    const finalWordCount = document.getElementById('finalWordCount');
+
+    // Drawer Elements
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+
+    // Modal Elements
+    const formModal = document.getElementById('formModal');
+    const openFormBtn = document.getElementById('openFormBtn');
+    const closeFormBtn = document.getElementById('closeFormBtn');
+    const cancelFormBtn = document.getElementById('cancelFormBtn');
+    const submitFormBtn = document.getElementById('submitFormBtn');
+
+    // Initialization
+    renderHistory();
+
+    // Markdown Parser
+    function renderMarkdown(text) {
+      if (!text) return "";
+      
+      let html = text;
+      
+      // Escape HTML
+      html = html.replace(/[<>&]/g, function (c) {
+          switch (c) {
+              case '<': return '&lt;';
+              case '>': return '&gt;';
+              case '&': return '&amp;';
+          }
+      });
+
+      // Triple backtick blocks
+      html = html.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+      
+      // Inline code
+      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+      
+      // Headers
+      html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+      html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+      html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+      
+      // Bold
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      
+      // Italic
+      html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      html = html.replace(/_([^_]+)_/g, '<em>$1</em>');
+      
+      // Unordered lists (simple basic implementation)
+      html = html.replace(/^\* (.*$)/gim, '<ul><li>$1</li></ul>');
+      html = html.replace(/^-(?!-) (.*$)/gim, '<ul><li>$1</li></ul>');
+      html = html.replace(/<\/ul>\n<ul>/g, '\n');
+
+      // Paragraphs (double newline)
+      html = html.split(/\n\n+/).map(p => {
+        if (!p.trim().startsWith('<') || p.trim().startsWith('<strong>') || p.trim().startsWith('<em>')) {
+          return `<p>${p}</p>`;
+        }
+        return p;
+      }).join('\n');
+
+      // Line breaks
+      html = html.replace(/\n/g, '<br/>');
+
+      return html;
+    }
+
+    // Word Count Utilities
+    function countWords(str) {
+      const s = str ? str.trim() : '';
+      return s ? s.split(/\s+/).length : 0;
+    }
+
+    // History Utilities
+    function saveToHistory(text) {
+      const cleanText = text.replace(/<[^>]*>?/gm, ''); // primitive strip tags for title
+      let title = cleanText.trim().split('\n')[0].substring(0, 40);
+      if (!title) title = "Generated Content";
+      
+      const item = {
+        title: title,
+        content: text,
+        timestamp: Date.now()
+      };
+      
+      history.unshift(item);
+      if (history.length > MAX_HISTORY) {
+        history.pop();
+      }
+      localStorage.setItem('content_os_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    function timeAgo(ms) {
+      const diffStr = Math.floor((Date.now() - ms) / 60000);
+      if (diffStr < 1) return 'Just now';
+      if (diffStr === 1) return '1 min ago';
+      if (diffStr < 60) return `${diffStr} mins ago`;
+      const hrs = Math.floor(diffStr / 60);
+      if (hrs === 1) return '1 hr ago';
+      return `${hrs} hrs ago`;
+    }
+
+    function renderHistory() {
+      historyList.innerHTML = '';
+      history.forEach((item, index) => {
+        const el = document.createElement('div');
+        el.className = 'history-item';
+        el.innerHTML = `
+          <div class="history-title">${item.title}</div>
+          <div class="card-meta">Last generated ${timeAgo(item.timestamp)}</div>
+        `;
+        el.onclick = () => loadHistoryItem(index);
+        historyList.appendChild(el);
+      });
+    }
+
+    function loadHistoryItem(index) {
+      const item = history[index];
+      if (item) {
+        emptyState.style.display = 'none';
+        outputText.style.display = 'block';
+        outputText.innerHTML = renderMarkdown(item.content);
+        outputText.dataset.raw = item.content;
+        
+        const wCount = countWords(item.content);
+        wordCountEl.textContent = `${wCount} words`;
+        
+        outputFooter.style.display = 'block';
+        finalWordCount.textContent = `${wCount} words`;
+        
+        if (window.innerWidth <= 768) {
+          document.body.classList.remove('drawer-open');
+        }
+      }
+    }
+
+    // Modal Logic
+    function openModal() {
+      formModal.classList.add('active');
+    }
+
+    openFormBtn.onclick = openModal;
+    closeFormBtn.onclick = closeModal;
+    cancelFormBtn.onclick = closeModal;
+    drawerOverlay.onclick = () => document.body.classList.remove('drawer-open');
+    mobileMenuBtn.onclick = () => document.body.classList.add('drawer-open');
+
+    // Upload Zone Logic
+    const uploadZone       = document.getElementById('uploadZone');
+    const uploadInput      = document.getElementById('design-ref-upload');
+    const uploadZoneInner  = document.getElementById('uploadZoneInner');
+    const uploadPreview    = document.getElementById('uploadPreview');
+    const uploadThumb      = document.getElementById('uploadThumb');
+    const uploadFileName   = document.getElementById('uploadFileName');
+    const uploadRemoveBtn  = document.getElementById('uploadRemoveBtn');
+
+    function showUploadPreview(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        uploadThumb.src = e.target.result;
+        uploadFileName.textContent = file.name;
+        uploadZoneInner.style.display = 'none';
+        uploadPreview.style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearUpload() {
+      uploadInput.value = '';
+      uploadThumb.src = '';
+      uploadFileName.textContent = '';
+      uploadPreview.style.display = 'none';
+      uploadZoneInner.style.display = 'flex';
+      uploadZone.classList.remove('drag-over');
+    }
+
+    // Click anywhere in zone to browse
+    uploadZone.addEventListener('click', () => uploadInput.click());
+
+    uploadInput.addEventListener('change', () => {
+      if (uploadInput.files[0]) showUploadPreview(uploadInput.files[0]);
+    });
+
+    uploadRemoveBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      clearUpload();
+    });
+
+    // Drag and drop
+    uploadZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      uploadZone.classList.add('drag-over');
+    });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+    uploadZone.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadZone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        // set files on input via DataTransfer
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        uploadInput.files = dt.files;
+        showUploadPreview(file);
+      }
+    });
+
+    // Reset upload zone when modal closes
+    function closeModal() {
+      formModal.classList.remove('active');
+      clearUpload();
+    }
+
+    // UI Actions
+    clearBtn.onclick = () => {
+      outputText.innerHTML = '';
+      outputText.dataset.raw = '';
+      outputText.style.display = 'none';
+      emptyState.style.display = 'flex';
+      outputFooter.style.display = 'none';
+      wordCountEl.textContent = '0 words';
+      promptInput.value = '';
+      const existingSummary = document.getElementById('quality-summary');
+      if (existingSummary) existingSummary.remove();
+    };
+
+    copyBtn.onclick = async () => {
+      const rawText = outputText.dataset.raw || '';
+      if (rawText) {
+        try {
+          await navigator.clipboard.writeText(rawText);
+          const originalTitle = copyBtn.title;
+          copyBtn.title = "Copied!";
+          setTimeout(() => copyBtn.title = originalTitle, 2000);
+        } catch (err) {
+          console.error('Failed to copy', err);
+        }
+      }
+    };
+
+    // Scoped variables for quality summary — set on form submit, read after stream ends
+    let activeTargetWordCount = 800;
+    let activePrimaryKeyword = '';
+    let activeReportedWordCount = null; // Stored from SSE event
+
+    // Quality Summary — runs client-side after stream completes
+    function buildQualitySummary(outputRaw, targetWordCount, primaryKeyword, reportedWordCount = null) {
+
+      // 1. WORD COUNT
+      const plainText = outputRaw.replace(/<[^>]*>/g, '').replace(/[#*_~`>\-|]/g, '').trim();
+      const wordsArr = plainText.match(/\b\w+\b/g) || [];
+      const wordCount = reportedWordCount || wordsArr.length;
+      const wordMin = Math.floor(targetWordCount * 0.92);
+      const wordMax = Math.ceil(targetWordCount * 1.08);
+      const wordPass = wordCount >= wordMin && wordCount <= wordMax;
+
+      // 2. KEYWORD DENSITY
+      let keywordCount = 0;
+      let densityPass = true;
+      let densityPercent = '\u2014';
+      if (primaryKeyword && primaryKeyword.trim() !== '') {
+        const kw = primaryKeyword.trim().toLowerCase();
+        const textLower = plainText.toLowerCase();
+        const regex = new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+        const matches = textLower.match(regex);
+        keywordCount = matches ? matches.length : 0;
+        const density = wordCount > 0 ? (keywordCount / wordCount) * 100 : 0;
+        densityPercent = density.toFixed(1) + '%';
+        densityPass = density <= 2.0;
+      }
+
+      // 3. KEYWORD MAX USES
+      const maxKeywordUses = Math.max(2, Math.floor((targetWordCount / 100) * 2));
+      const keywordUsesPass = keywordCount <= maxKeywordUses;
+
+      // 4. NEW SECTIONS ADDED
+      const newSectionMatches = outputRaw.match(/\[NEW SECTION\]/gi) || [];
+      const newSectionCount = newSectionMatches.length;
+      const newSectionPass = newSectionCount === 0;
+
+      // 5. AI RISK FLAGS
+      const aiPhrases = [
+        'utilize', 'leverage', 'seamlessly', 'robust solution',
+        'cutting-edge', 'innovative solution', 'streamline',
+        'empower', 'facilitate', 'comprehensive solution',
+        "in today's", 'in the ever-evolving', 'in the fast-paced',
+        "it's worth noting", 'it is important to note',
+        'as an ai', 'i cannot', 'as mentioned above',
+        'in conclusion, it is', 'to summarize, it is',
+        'delve into', "it's crucial to", 'plays a pivotal role',
+        "in today's digital", 'the world of', 'a wide range of'
+      ];
+      const textLowerForAI = plainText.toLowerCase();
+      const flaggedPhrases = aiPhrases.filter(phrase => textLowerForAI.includes(phrase));
+      const aiRiskCount = flaggedPhrases.length;
+      const aiRiskPass = aiRiskCount === 0;
+
+      // 6. BUILD THE CARD HTML
+      function row(label, value, pass, detail) {
+        const icon = pass
+          ? '<span style="color:#4CAF50;font-weight:600;margin-left:6px;">\u2713</span>'
+          : '<span style="color:#E8602A;font-weight:600;margin-left:6px;">\u26A0</span>';
+        const valueColor = pass ? 'var(--text-primary,#1A1A18)' : '#E8602A';
+        const detailHtml = detail
+          ? `<div style="font-size:11px;color:#9B9890;margin-top:2px;">${detail}</div>`
+          : '';
+        return `
+          <div style="padding:8px 0;border-bottom:1px solid var(--border-card,#E5E2DC);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="color:var(--text-secondary,#6B6860);">${label}</span>
+              <span style="color:${valueColor};">${value}${icon}</span>
+            </div>
+            ${detailHtml}
+          </div>`;
+      }
+
+      const wordDetail = wordPass
+        ? `Acceptable range: ${wordMin}\u2013${wordMax} words`
+        : `Out of range \u2014 target was ${targetWordCount}, acceptable ${wordMin}\u2013${wordMax}`;
+
+      const aiDetail = aiRiskPass
+        ? ''
+        : `Flagged: ${flaggedPhrases.slice(0, 3).map(p => `"${p}"`).join(', ')}${flaggedPhrases.length > 3 ? ` +${flaggedPhrases.length - 3} more` : ''}`;
+
+      const newSecDetail = newSectionPass
+        ? ''
+        : `${newSectionCount} section(s) added outside reference structure \u2014 review before publishing`;
+
+      const allPass = wordPass && densityPass && keywordUsesPass && newSectionPass && aiRiskPass;
+
+      const summaryHTML = `
+      <div id="quality-summary" style="background:#FFFFFF;border:1px solid var(--border-card,#E5E2DC);border-radius:10px;padding:0;font-family:var(--font-family,system-ui);font-size:13px;max-width:100%;margin-top:20px;">
+        <div style="background:#FEF5F1;border-bottom:1px solid var(--border-card,#E5E2DC);padding:10px 16px;font-weight:500;color:#E8602A;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center;">
+          <span>Quality Summary</span>
+          <span style="font-size:11px;font-weight:400;color:#9B9890;">calculated after generation</span>
+        </div>
+        <div style="padding:0 16px 8px;">
+          ${row('Word count', `${wordCount} / ${targetWordCount} target`, wordPass, wordDetail)}
+          ${row('Keyword density', densityPercent, densityPass, densityPass ? `${keywordCount} uses in ${wordCount} words` : `${keywordCount} uses \u2014 reduce to stay under 2%`)}
+          ${row('Keyword uses', `${keywordCount} / ${maxKeywordUses} max`, keywordUsesPass, '')}
+          ${row('New sections added', `${newSectionCount}`, newSectionPass, newSecDetail)}
+          ${row('AI risk flags', `${aiRiskCount} detected`, aiRiskPass, aiDetail)}
+        </div>
+        <div style="padding:8px 16px 12px;font-size:11px;color:#9B9890;">
+          ${allPass
+            ? '\u2713 All checks passed \u2014 content is ready to review'
+            : '\u26A0 One or more checks need attention before publishing'}
+        </div>
+      </div>`;
+
+      // 7. INJECT INTO PAGE
+      const existing = document.getElementById('quality-summary');
+      if (existing) existing.remove();
+
+      const outputContentEl = document.getElementById('outputContent');
+      outputContentEl.insertAdjacentHTML('beforeend', summaryHTML);
+      outputContentEl.scrollTop = outputContentEl.scrollHeight;
+    }
+
+    // Generation Logic
+    async function startGeneration(mode, inputData, designRefBase64 = null, designRefMime = null) {
+      if (isGenerating) return;
+      isGenerating = true;
+      generateBtn.disabled = true;
+      submitFormBtn.disabled = true;
+      generateBtn.textContent = 'Loading...';
+      
+      emptyState.style.display = 'none';
+      outputText.style.display = 'block';
+      outputFooter.style.display = 'none';
+      
+      outputText.innerHTML = '<span class="typing-dots">Generating</span>';
+      outputText.dataset.raw = '';
+      let fullText = '';
+      
+      abortController = new AbortController();
+
+      try {
+        const formData = new FormData();
+        formData.append('mode', mode);
+        formData.append('input', inputData);
+        if (designRefBase64 && designRefMime) {
+          formData.append('design_ref_base64', designRefBase64);
+          formData.append('design_ref_mime', designRefMime);
+        }
+
+        const response = await fetch('generate.php', {
+          method: 'POST',
+          body: formData,
+          signal: abortController.signal
+        });
+
+        if (!response.ok) throw new Error("Server response not OK");
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        // Word count updates every 300ms
+        let lastWordCountUpdate = Date.now();
+
+        while (true) {
+          const {value, done} = await reader.read();
+          if (done) break;
+          
+          buffer += decoder.decode(value, {stream: true});
+          
+          // Parse SSE simple implementation
+          const lines = buffer.split('\n');
+          buffer = lines.pop(); // Keep last partial line in buffer
+
+          let currentEvent = 'message';
+          for (const line of lines) {
+            if (line.startsWith('event: ')) {
+               currentEvent = line.replace('event: ', '').trim();
+            } else if (line.startsWith('data: ')) {
+               const dataStr = line.replace('data: ', '').trim();
+               if (currentEvent === 'wordcount') {
+                  activeReportedWordCount = parseInt(dataStr) || null;
+                  currentEvent = 'message';
+                  continue;
+               }
+               if (dataStr && dataStr !== '[DONE]') {
+                 try {
+                   const jsonObj = JSON.parse(dataStr);
+                   if (jsonObj.error) {
+                      throw new Error(jsonObj.error);
+                   }
+                   if (jsonObj.candidates && jsonObj.candidates[0].content.parts[0].text) {
+                      const textChunk = jsonObj.candidates[0].content.parts[0].text;
+                      fullText += textChunk;
+                      
+                      // Render as markdown live
+                      outputText.innerHTML = renderMarkdown(fullText);
+                      outputText.dataset.raw = fullText;
+                      
+                      const now = Date.now();
+                      if (now - lastWordCountUpdate > 300) {
+                        wordCountEl.textContent = `${countWords(fullText)} words`;
+                        lastWordCountUpdate = now;
+                      }
+                      
+                      // Auto-scroll to bottom constraint? 
+                      // For a smooth experience, could scroll the output-content container
+                      const container = document.getElementById('outputContent');
+                      container.scrollTop = container.scrollHeight;
+                   }
+                 } catch (e) {
+                   // silent JSON parse error for mid-stream chunks sometimes?
+                 }
+              }
+            }
+          }
+        }
+
+        const finalTextCount = activeReportedWordCount || countWords(fullText);
+        wordCountEl.textContent = `${finalTextCount} words`;
+        
+        outputFooter.style.display = 'block';
+        finalWordCount.textContent = `${finalTextCount} words`;
+        
+        saveToHistory(fullText);
+
+        // Build Quality Summary card (client-side) for form mode
+        if (mode === 'form') {
+          const btn = document.getElementById('generate-btn') || submitFormBtn;
+          const primaryKeyword = btn.dataset.activeKeyword || '';
+          const targetWordCount = parseInt(btn.dataset.activeWordCount) || 800;
+          buildQualitySummary(fullText, targetWordCount, primaryKeyword, activeReportedWordCount);
+        }
+        
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          console.error(err);
+          outputText.innerHTML = `<span style="color:red">Error: ${err.message}. Please check API key and setup.</span>`;
+        }
+      } finally {
+        isGenerating = false;
+        generateBtn.disabled = false;
+        submitFormBtn.disabled = false;
+        generateBtn.textContent = 'Generate';
+      }
+    }
+
+    generateBtn.onclick = () => {
+      const val = promptInput.value.trim();
+      if (val) {
+        startGeneration('command', val);
+      }
+    };
+
+    submitFormBtn.onclick = () => {
+      const pageType      = document.getElementById('formPageType').value;
+      const industry      = document.getElementById('formIndustry').value;
+      const clientName    = document.getElementById('formClientName').value;
+      const location      = document.getElementById('formLocation').value;
+      const primaryKw     = document.getElementById('formPrimaryKw').value;
+      const secondaryKw   = document.getElementById('formSecondaryKw').value;
+      const kwIntent      = document.getElementById('formKwIntent').value;
+      const services      = document.getElementById('formServices').value;
+      const diffs         = document.getElementById('formDiffs').value;
+      const toneSelect    = document.getElementById('formToneSelect').value;
+      const toneNotes     = document.getElementById('formToneNotes').value;
+      const words         = document.getElementById('formWords').value;
+      const contentDepth  = document.querySelector('input[name="contentDepth"]:checked')?.value || 'Standard';
+      const specs         = document.getElementById('formSpecs').value;
+      const file          = document.getElementById('design-ref-upload').files[0] || null;
+
+      // Store for quality summary after stream ends
+      const kwValue = primaryKw?.trim() || '';
+      const btnToStore = document.getElementById('generate-btn') || submitFormBtn;
+      btnToStore.dataset.activeKeyword = kwValue;
+      btnToStore.dataset.activeWordCount = words || '800';
+      activeReportedWordCount = null; // reset for new run
+
+      const compiledPrompt = [
+        `Page Type: ${pageType}`,
+        `Industry: ${industry}`,
+        `Client Name: ${clientName}`,
+        `Location: ${location}`,
+        `Primary Keyword: ${primaryKw}`,
+        `Secondary Keywords: ${secondaryKw}`,
+        `Keyword Intent: ${kwIntent}`,
+        `Services / Offerings: ${services}`,
+        `Differentiators: ${diffs}`,
+        `Content Tone: ${toneSelect}`,
+        `Tone Notes: ${toneNotes}`,
+        `Word Count Target: ${words}`,
+        `Content Depth: ${contentDepth}`,
+        `Special Requirements: ${specs}`,
+      ].join('\n');
+
+      closeModal();
+
+      // If image attached — read as base64 then submit
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const base64 = e.target.result.split(',')[1];
+          startGeneration('form', compiledPrompt, base64, file.type);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        startGeneration('form', compiledPrompt, null, null);
+      }
+    };
+
+  </script>
+</body>
+</html>

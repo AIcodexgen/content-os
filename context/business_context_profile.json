@@ -1,0 +1,12 @@
+{
+  "companyInfo": {
+    "name": "Content OS Core",
+    "mission": "Empower businesses with AI-driven content generation that converts.",
+    "coreFeatures": [
+      "Context-aware generation",
+      "Dynamic prompt architecture",
+      "Seamless integration with existing workflows"
+    ],
+    "valueProposition": "High-quality content at scale without losing the brand's unique voice."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "Ensure no conversational filler ('Sure, here is your content').",
+    "Verify adherence to brand voice constraints.",
+    "Check for clarity and appropriate formatting (Markdown).",
+    "Ensure the output satisfies the specific page architecture requested."
+  ]
+}

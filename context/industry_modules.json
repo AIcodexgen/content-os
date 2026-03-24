@@ -1,0 +1,7 @@
+{
+  "industries": {
+    "SaaS": "Focus on scalability, MRR growth, user retention, and feature benefits.",
+    "E-commerce": "Focus on conversion optimization, cart abandonment, inventory management, and customer lifetime value.",
+    "Healthcare": "Focus on compliance, patient outcomes, data security, and interoperability."
+  }
+}
